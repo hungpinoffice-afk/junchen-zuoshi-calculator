@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>君臣佐使 · 宅體四運計算器</title>
+<title>君臣佐使 · 宅體四運</title>
 <style>
   :root{
     --bg:#12141a;
@@ -155,9 +155,9 @@
 <div class="wrap">
 
   <header>
-    <h1>君臣佐使 · 宅體四運計算器</h1>
+    <h1>君臣佐使 · 宅體四運</h1>
     <div class="sub-wrap">
-      <div class="sub">大漢易經學院 林武樟 · 陽宅宅體旺弱推演</div>
+      <div class="sub">大漢易經學院 林武樟</div>
       <div class="maker">製作：SHENG 2026.12</div>
     </div>
   </header>
@@ -167,27 +167,38 @@
     <h2>一、輸入資料</h2>
     <div class="grid grid-3">
       <div>
-        <label><b>屋宅坐向（坐山）</b></label>
+        <label><b>坐山</b></label>
         <select id="zuoshan">
-          <option value="坎">坐北朝南（坎）</option>
-          <option value="艮">坐東北朝西南（艮）</option>
-          <option value="震">坐東朝西（震）</option>
-          <option value="巽">坐東南朝西北（巽）</option>
-          <option value="離">坐南朝北（離）</option>
-          <option value="坤">坐西南朝東北（坤）</option>
-          <option value="兌">坐西朝東（兌）</option>
-          <option value="乾">坐西北朝東南（乾）</option>
+          <option value="坎">北（坎）</option>
+          <option value="艮">東北（艮）</option>
+          <option value="震">東（震）</option>
+          <option value="巽">東南（巽）</option>
+          <option value="離">南（離）</option>
+          <option value="坤">西南（坤）</option>
+          <option value="兌">西（兌）</option>
+          <option value="乾">西北（乾）</option>
+        </select>
+      </div>
+      <div>
+        <label><b>立向</b></label>
+        <select id="lixiang">
+          <option value="坎">北（坎）</option>
+          <option value="艮">東北（艮）</option>
+          <option value="震">東（震）</option>
+          <option value="巽">東南（巽）</option>
+          <option value="離">南（離）</option>
+          <option value="坤">西南（坤）</option>
+          <option value="兌">西（兌）</option>
+          <option value="乾">西北（乾）</option>
         </select>
       </div>
       <div>
         <label><b>間數（此宅為第幾間）</b></label>
         <input type="number" id="jian" min="1" value="4">
-        <div class="hint">整排連棟／共牆的第幾間，非室內隔間數</div>
       </div>
       <div>
         <label><b>總間數（整排共幾間）</b></label>
         <input type="number" id="zongjian" min="1" value="4">
-        <div class="hint">超過 10 間才有子孫運</div>
       </div>
       <div>
         <label><b>層數（此宅樓高幾層）</b></label>
@@ -215,7 +226,6 @@
           <select id="szYear" style="flex:1;"></select>
           <select id="szMonth" style="flex:1;"></select>
         </div>
-        <div class="hint">使用執照年、月，用以判斷目前所處之運</div>
       </div>
     </div>
     <button class="btn" onclick="calc()">計　算</button>
@@ -245,12 +255,6 @@
     <div class="card">
       <h2>五、四運君臣佐使配置</h2>
       <div id="yunTable"></div>
-    </div>
-
-    <div class="note">
-      參考依據：林武樟〈君臣佐使之意義／生克比／案例〉講義。
-      元氣值 — 生出：耗 50%（付出無回報）；克出：耗 30%（財，付出有回報）；克入：耗 80%（病）；生入、比和：增 80%（旺）。
-      使（開門）若為「中門」則為無氣，不參與生克。
     </div>
 
   </div>
@@ -348,7 +352,7 @@ function calc(){
   if(!zong||zong<1){alert('請填寫正確的總間數');return;}
   if(!ceng||ceng<1){alert('請填寫正確的層數');return;}
 
-  const chao = DUI[zuo];                 // 朝向卦
+  const chao = document.getElementById('lixiang').value;  // 立向卦（朝向）
   const zuoNum = GUA[zuo].num;           // 坐山洛書數
   const zuoWx  = GUA[zuo].wx;            // 坐山五行（後天八卦）
   const cengWx = hetu(ceng);             // 層數五行（河圖）
@@ -373,7 +377,6 @@ function calc(){
 
   // --- 間數起算方向（立向陰陽） ---
   const chaoYin = GUA[chao].yin;
-  const qisuan = (chaoYin==='陽') ? '由左起算（立向為陽）' : '由右起算（立向為陰）';
 
   // --- 四運配置 ---
   const S={name:'坐山', wx:zuoWx,  tag:zuo+'（'+GUA[zuo].dir+'）'};
@@ -409,7 +412,7 @@ function calc(){
     '<tr><td class="name">開門（使）</td><td>坐山入中宮順飛</td><td>'+wxSpan(menWx)+'</td><td>'+menDesc+'</td></tr>'+
     '</table>';
   document.getElementById('qisuan').innerHTML =
-    '間數起算方向：<b style="color:var(--ink)">'+qisuan+'</b>（立向為 '+chao+'卦，屬'+chaoYin+'）——請依此方向數出「第幾間」再輸入。';
+    '間數起算方向：立向為 '+chao+'卦，屬'+chaoYin+'，'+(chaoYin==='陽'?'由左起算':'由右起算')+'。';
 
   /* ---- 三、九宮飛星盤 ---- */
   // 九宮格（上南下北）：上排 東南/南/西南，中排 東/中/西，下排 東北/北/西北
@@ -588,6 +591,11 @@ function calc(){
 
 // 初始化年月下拉（西元 1940-2100）
 (function(){
+  // 坐山變更時，立向自動同步為對宮（可再手動改）
+  const zs=document.getElementById('zuoshan');
+  const lx=document.getElementById('lixiang');
+  lx.value=DUI[zs.value];
+  zs.addEventListener('change',function(){ lx.value=DUI[zs.value]; });
   const ySel=document.getElementById('szYear');
   const mSel=document.getElementById('szMonth');
   const now=new Date();
