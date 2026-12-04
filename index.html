@@ -241,7 +241,7 @@
     </div>
 
     <div class="card">
-      <h2>三、開門方向 · 九宮飛星盤（坐山入中宮順飛）</h2>
+      <h2>三、開門方向 · 九宮飛星盤</h2>
       <div id="luoshu"></div>
     </div>
 
@@ -478,7 +478,7 @@ function calc(){
       }
       rows+='</table>';
       curTxt='使照時間 <b style="color:var(--ink)">'+(sz?sz.replace('-','/'):'')+'</b> 起算，已用約 <b>'+years.toFixed(1)+'</b> 年；一循環 '+cycle+' 年。'+
-             '<div style="font-size:15px;margin:8px 0;color:var(--gold)">目前所處之運：<span class="tag-big">'+(cur?cur.name:'（循環銜接中）')+'</span>'+(cur?'，以 <b>'+cur.jun.tag+'（'+cur.jun.wx+'）</b> 為君':'')+'</div>'+rows;
+             '<div style="font-size:15px;margin:8px 0;color:var(--gold)">目前所處之運：<span class="tag-big">'+(cur?cur.name:'（循環銜接中）')+'</span>'+(cur?'，以 <b>'+(cur.jun.name==='坐山'?zuo+zuoWx:cur.jun.tag)+'</b> 為君':'')+'</div>'+rows;
     }
   }
   document.getElementById('currentYun').innerHTML=curTxt;
