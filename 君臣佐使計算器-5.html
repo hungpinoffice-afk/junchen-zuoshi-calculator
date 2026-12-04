@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>君臣佐使 · 宅體四運計算器</title>
+<style>
+  :root{
+    --bg:#12141a;
+    --panel:#1c1f29;
+    --panel2:#232736;
+    --line:#333a4d;
+    --ink:#e8e6df;
+    --ink-dim:#a8a49a;
+    --gold:#d8b36a;
+    --gold-soft:#b08d4f;
+    --red:#e05555;
+    --green:#4caf6d;
+    --blue:#4a90d9;
+    --purple:#9b6bd6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Microsoft JhengHei","PingFang TC","Noto Serif TC",serif;
+    line-height:1.7;
+    padding:28px 18px 60px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;}
+  header{text-align:center;margin-bottom:22px;}
+  header h1{
+    font-size:30px;letter-spacing:4px;color:var(--gold);
+    font-weight:700;margin-bottom:6px;
+  }
+  header .sub-wrap{position:relative;}
+  header .sub{color:var(--ink-dim);font-size:14px;letter-spacing:2px;}
+  header .maker{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--ink-dim);font-size:13px;letter-spacing:1px;white-space:nowrap;}
+  .card{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:22px 24px;margin-bottom:20px;
+  }
+  .card h2{
+    font-size:19px;color:var(--gold);margin-bottom:16px;
+    border-left:4px solid var(--gold);padding-left:10px;letter-spacing:2px;
+  }
+  .grid{display:grid;gap:16px;}
+  .grid-2{grid-template-columns:1fr 1fr;}
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  @media(max-width:760px){.grid-2,.grid-3{grid-template-columns:1fr;}}
+  label{display:block;font-size:13px;color:var(--ink-dim);margin-bottom:6px;letter-spacing:1px;}
+  label b{color:var(--ink);}
+  select,input[type=number],input[type=date]{
+    width:100%;padding:10px 12px;font-size:15px;
+    background:var(--panel2);color:var(--ink);
+    border:1px solid var(--line);border-radius:8px;
+    font-family:inherit;
+  }
+  select:focus,input:focus{outline:none;border-color:var(--gold);}
+  .hint{font-size:12px;color:var(--ink-dim);margin-top:5px;}
+  .btn{
+    display:inline-block;width:100%;padding:13px;margin-top:6px;
+    background:linear-gradient(180deg,#e3c179,#c29a4e);
+    color:#1c1507;font-size:17px;font-weight:700;letter-spacing:6px;
+    border:none;border-radius:9px;cursor:pointer;font-family:inherit;
+  }
+  .btn:hover{filter:brightness(1.06);}
+  /* 五行色 */
+  .wx{display:inline-block;padding:1px 9px;border-radius:6px;font-size:13px;font-weight:700;letter-spacing:1px;}
+  .wx-木{background:rgba(76,175,109,.18);color:#6fd08b;}
+  .wx-火{background:rgba(224,85,85,.18);color:#f07a7a;}
+  .wx-土{background:rgba(216,179,106,.16);color:#e2c07a;}
+  .wx-金{background:rgba(240,220,150,.16);color:#f2e2a8;}
+  .wx-水{background:rgba(74,144,217,.18);color:#79b3ef;}
+  .wx-無{background:rgba(150,150,150,.15);color:#9a9a9a;}
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  th,td{border:1px solid var(--line);padding:9px 10px;text-align:center;}
+  th{background:var(--panel2);color:var(--gold);font-weight:600;letter-spacing:1px;}
+  td.name{color:var(--ink-dim);white-space:nowrap;}
+  .center{text-align:center;}
+  .muted{color:var(--ink-dim);font-size:13px;}
+  .result-block{margin-top:22px;}
+  .pair{display:grid;grid-template-columns:1fr auto auto 88px 60px;align-items:start;gap:8px;padding:7px 2px;border-bottom:1px dashed var(--line);}
+  .pair:last-child{border-bottom:none;}
+  .pair .who{color:var(--ink);letter-spacing:1px;font-size:14px;line-height:1.55;}
+  .pair .lbl{color:var(--gold);font-size:15px;letter-spacing:1px;font-weight:600;white-space:nowrap;text-align:right;}
+  .pair .wx{justify-self:start;}
+  .pair.head{border-bottom:1px solid var(--line);font-size:12px;}
+  .pair.head span{color:var(--ink-dim);}
+  .duanyu{margin-top:10px;padding:10px 12px;background:rgba(216,179,106,.08);border:1px solid rgba(216,179,106,.25);border-radius:8px;font-size:13px;color:#e6d5ae;line-height:1.8;}
+  .rel-box{display:inline-block;padding:3px 12px;border-radius:8px;font-size:13px;font-weight:700;}
+  .rel-比和,.rel-生入{background:rgba(76,175,109,.2);color:#7fd69a;}
+  .rel-生出{background:rgba(224,85,85,.18);color:#f07a7a;}
+  .rel-克出{background:rgba(74,144,217,.18);color:#79b3ef;}
+  .rel-克入{background:rgba(155,107,214,.2);color:#bd93f9;}
+  /* 九宮 */
+  .luoshu{display:grid;grid-template-columns:repeat(3,86px);grid-template-rows:repeat(3,86px);gap:6px;justify-content:center;margin:8px auto;}
+  .cell{
+    background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  .cell .dir{font-size:11px;color:var(--ink-dim);}
+  .cell .num{font-size:26px;font-weight:700;color:var(--gold);line-height:1.1;}
+  .cell.hot{border:2px solid var(--gold);box-shadow:0 0 10px rgba(216,179,106,.35);}
+  /* 時間軸 */
+  .timeline{display:flex;width:100%;height:38px;border-radius:8px;overflow:hidden;border:1px solid var(--line);}
+  .seg{display:flex;align-items:center;justify-content:center;font-size:12px;color:#1c1507;font-weight:700;white-space:nowrap;overflow:hidden;}
+  .seg-根{background:#c9a45c;}
+  .seg-身{background:#5d9c6e;}
+  .seg-梢{background:#5b86c4;}
+  .seg-子孫{background:#9b6bd6;}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;color:var(--ink-dim);}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+  .note{background:var(--panel2);border-left:3px solid var(--gold);padding:12px 16px;border-radius:6px;font-size:13px;color:var(--ink-dim);margin-top:14px;}
+  .tag-big{font-size:16px;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>君臣佐使 · 宅體四運計算器</h1>
+    <div class="sub-wrap">
+      <div class="sub">大漢易經學院 林武樟 · 陽宅宅體旺弱推演</div>
+      <div class="maker">製作：SHENG 2026.12</div>
+    </div>
+  </header>
+
+  <!-- 輸入區 -->
+  <div class="card">
+    <h2>一、輸入資料</h2>
+    <div class="grid grid-3">
+      <div>
+        <label><b>屋宅坐向（坐山）</b></label>
+        <select id="zuoshan">
+          <option value="坎">坐北朝南（坎）</option>
+          <option value="艮">坐東北朝西南（艮）</option>
+          <option value="震">坐東朝西（震）</option>
+          <option value="巽">坐東南朝西北（巽）</option>
+          <option value="離">坐南朝北（離）</option>
+          <option value="坤">坐西南朝東北（坤）</option>
+          <option value="兌">坐西朝東（兌）</option>
+          <option value="乾">坐西北朝東南（乾）</option>
+        </select>
+      </div>
+      <div>
+        <label><b>間數（此宅為第幾間）</b></label>
+        <input type="number" id="jian" min="1" value="4">
+        <div class="hint">整排連棟／共牆的第幾間，非室內隔間數</div>
+      </div>
+      <div>
+        <label><b>總間數（整排共幾間）</b></label>
+        <input type="number" id="zongjian" min="1" value="4">
+        <div class="hint">超過 10 間才有子孫運</div>
+      </div>
+      <div>
+        <label><b>層數（此宅樓高幾層）</b></label>
+        <input type="number" id="ceng" min="1" value="3">
+      </div>
+      <div>
+        <label><b>開門方向</b></label>
+        <select id="kaimen">
+          <option value="中門">中門（坐山正前方）</option>
+          <option value="龍門">龍門（左邊）</option>
+          <option value="虎門">虎門（右邊）</option>
+          <option value="坎">北門（坎）</option>
+          <option value="艮">東北門（艮）</option>
+          <option value="震">東門（震）</option>
+          <option value="巽">東南門（巽）</option>
+          <option value="離">南門（離）</option>
+          <option value="坤">西南門（坤）</option>
+          <option value="兌">西門（兌）</option>
+          <option value="乾">西北門（乾）</option>
+        </select>
+      </div>
+      <div>
+        <label><b>房子使照時間</b></label>
+        <div style="display:flex;gap:8px;">
+          <select id="szYear" style="flex:1;"></select>
+          <select id="szMonth" style="flex:1;"></select>
+        </div>
+        <div class="hint">使用執照年、月，用以判斷目前所處之運</div>
+      </div>
+    </div>
+    <button class="btn" onclick="calc()">計　算</button>
+  </div>
+
+  <!-- 結果區 -->
+  <div id="result" style="display:none;">
+
+    <div class="card">
+      <h2>二、宅體五行總覽</h2>
+      <div id="overview"></div>
+      <div class="note" id="qisuan"></div>
+    </div>
+
+    <div class="card">
+      <h2>三、開門方向 · 九宮飛星盤（坐山入中宮順飛）</h2>
+      <div id="luoshu"></div>
+      <div class="muted center" id="menInfo"></div>
+    </div>
+
+    <div class="card">
+      <h2>四、宅體四運時間軸</h2>
+      <div class="timeline" id="timeline"></div>
+      <div class="legend" id="timelineLegend"></div>
+      <div class="note" id="currentYun"></div>
+    </div>
+
+    <div class="card">
+      <h2>五、四運君臣佐使配置（含生克比與斷語）</h2>
+      <div class="muted" style="margin-bottom:12px;">以君為「我」，論臣、佐、使之生克比（不論臣佐使彼此之間）。</div>
+      <div id="yunTable"></div>
+    </div>
+
+    <div class="note">
+      參考依據：林武樟〈君臣佐使之意義／生克比／案例〉講義。
+      元氣值 — 生出：耗 50%（付出無回報）；克出：耗 30%（財，付出有回報）；克入：耗 80%（病）；生入、比和：增 80%（旺）。
+      使（開門）若為「中門」則為無氣，不參與生克。
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+/* ============ 基礎資料 ============ */
+// 後天八卦：卦 → 方位、洛書數、五行、陰陽
+const GUA = {
+  '坎':{dir:'北',    num:1, wx:'水', yin:'陽'},
+  '坤':{dir:'西南',  num:2, wx:'土', yin:'陰'},
+  '震':{dir:'東',    num:3, wx:'木', yin:'陽'},
+  '巽':{dir:'東南',  num:4, wx:'木', yin:'陰'},
+  '中':{dir:'中央',  num:5, wx:'土', yin:'-'},
+  '乾':{dir:'西北',  num:6, wx:'金', yin:'陽'},
+  '兌':{dir:'西',    num:7, wx:'金', yin:'陰'},
+  '艮':{dir:'東北',  num:8, wx:'土', yin:'陽'},
+  '離':{dir:'南',    num:9, wx:'火', yin:'陰'},
+};
+// 對宮（坐山 ↔ 朝向）
+const DUI = {'坎':'離','離':'坎','艮':'坤','坤':'艮','震':'兌','兌':'震','巽':'乾','乾':'巽'};
+// 後天八卦順時針環（北→東北→東→東南→南→西南→西→西北）
+const RING = ['坎','艮','震','巽','離','坤','兌','乾'];
+// 洛書順飛軌跡（中宮起，依次飛到）：
+const FEI_ORDER = ['乾','兌','艮','離','坎','坤','震','巽'];
+// 飛星數 → 後天八卦五行
+const NUM_WX = {1:'水',2:'土',3:'木',4:'木',5:'土',6:'金',7:'金',8:'土',9:'火'};
+// 飛星數 → 卦名
+const NUM_GUA = {1:'坎',2:'坤',3:'震',4:'巽',5:'中',6:'乾',7:'兌',8:'艮',9:'離'};
+const STAR = {1:'一白',2:'二黑',3:'三碧',4:'四綠',5:'五黃',6:'六白',7:'七赤',8:'八白',9:'九紫'};
+// 河圖數名
+const CN = ['一','二','三','四','五','六','七','八','九','十'];
+// 河圖先天數 → 五行
+const HETU_WX = {1:'水',2:'火',3:'木',4:'金',5:'土',6:'水',7:'火',8:'木',9:'金',10:'土'};
+// 五行生克（我 → 對方）
+const SHENG = {'木':'火','火':'土','土':'金','金':'水','水':'木'};
+const KE    = {'木':'土','土':'水','水':'火','火':'金','金':'木'};
+// 五行顏色 class
+const WX_CLASS = {'木':'木','火':'火','土':'土','金':'金','水':'水','無':'無'};
+
+/* ============ 工具函數 ============ */
+function hetu(n){ // 河圖先天數五行（循環 1~10）
+  const r = ((n-1)%10)+1;
+  return HETU_WX[r];
+}
+function hetuLabel(n){ // 「天三木／地四金」等標示（含五行，供五行總覽用）
+  const r = ((n-1)%10)+1;
+  const td = (n%2===1)?'天':'地';
+  return td + CN[r-1] + hetu(n);
+}
+function hetuName(n){ // 「天三／地四」等標示（不含五行，供配置表名稱欄用）
+  const r = ((n-1)%10)+1;
+  const td = (n%2===1)?'天':'地';
+  return td + CN[r-1];
+}
+function wxSpan(wx){ // 五行色塊
+  const c = WX_CLASS[wx] || '無';
+  return '<span class="wx wx-'+c+'">'+wx+'</span>';
+}
+function feiNum(center,k){ // 中宮=center，第 k 步飛星（k=1..8）
+  return ((center-1+k)%9)+1;
+}
+function addYears(dateStr,years){
+  const d = new Date(dateStr);
+  d.setFullYear(d.getFullYear()+years);
+  return d;
+}
+function fmtYM(d){
+  return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0');
+}
+// 君(wo) vs X 的生克比
+function relation(wo,x){
+  if(x==='無'||x==='無氣') return {type:'—',val:0,desc:'無氣（中門）不參與'};
+  if(wo===x)     return {type:'比和',val:+80,desc:'相比，不需付出即得'};
+  if(SHENG[wo]===x) return {type:'生出',val:-50,desc:'我生之，付出無回報'};
+  if(SHENG[x]===wo) return {type:'生入',val:+80,desc:'生我，旺，不需付出'};
+  if(KE[wo]===x) return {type:'克出',val:-30,desc:'我克之，財，付出有回報'};
+  if(KE[x]===wo) return {type:'克入',val:-80,desc:'克我，病'};
+  return {type:'?',val:0,desc:''};
+}
+
+/* ============ 主計算 ============ */
+function calc(){
+  const zuo = document.getElementById('zuoshan').value;      // 坐山卦
+  const jian = parseInt(document.getElementById('jian').value,10);
+  const zong = parseInt(document.getElementById('zongjian').value,10);
+  const ceng = parseInt(document.getElementById('ceng').value,10);
+  const men  = document.getElementById('kaimen').value;      // 開門選項
+  const szYear  = document.getElementById('szYear').value;
+  const szMonth = document.getElementById('szMonth').value;
+  const sz      = (szYear && szMonth) ? (szYear+'-'+String(szMonth).padStart(2,'0')) : '';
+
+  if(!jian||jian<1){alert('請填寫正確的間數');return;}
+  if(!zong||zong<1){alert('請填寫正確的總間數');return;}
+  if(!ceng||ceng<1){alert('請填寫正確的層數');return;}
+
+  const chao = DUI[zuo];                 // 朝向卦
+  const zuoNum = GUA[zuo].num;           // 坐山洛書數
+  const zuoWx  = GUA[zuo].wx;            // 坐山五行（後天八卦）
+  const cengWx = hetu(ceng);             // 層數五行（河圖）
+  const jianWx = hetu(jian);             // 間數五行（河圖）
+  const zongWx = hetu(zong);             // 總間數五行（河圖）
+  const hasZisun = zong > 10;            // 是否有子孫運
+
+  // --- 開門方向 → 方位卦、飛星、五行 ---
+  let menGua, menStar, menWx;
+  if(men==='中門'){ menGua=chao; menStar=5; menWx='無'; }
+  else if(men==='龍門'){
+    const i=RING.indexOf(chao); menGua=RING[(i-1+RING.length)%RING.length];
+    const k=FEI_ORDER.indexOf(menGua)+1; menStar=feiNum(zuoNum,k);
+    menWx=NUM_WX[menStar];
+  }
+  else if(men==='虎門'){
+    const i=RING.indexOf(chao); menGua=RING[(i+1)%RING.length];
+    const k=FEI_ORDER.indexOf(menGua)+1; menStar=feiNum(zuoNum,k);
+    menWx=NUM_WX[menStar];
+  }
+  else{ menGua=men; const k=FEI_ORDER.indexOf(menGua)+1; menStar=feiNum(zuoNum,k); menWx=NUM_WX[menStar]; }
+
+  // --- 間數起算方向（立向陰陽） ---
+  const chaoYin = GUA[chao].yin;
+  const qisuan = (chaoYin==='陽') ? '由左起算（立向為陽）' : '由右起算（立向為陰）';
+
+  // --- 四運配置 ---
+  const S={name:'坐山', wx:zuoWx,  tag:zuo+'（'+GUA[zuo].dir+'）'};
+  const L={name:'層數', wx:cengWx, tag:hetuLabel(ceng)};
+  const J={name:'間數', wx:jianWx, tag:hetuLabel(jian)};
+  const Z={name:'總間數', wx:zongWx, tag:hetuLabel(zong)};
+
+  const yuns=[];
+  yuns.push({name:'根運',  key:'根',  years:10,        jun:S, chen:L, zuo:J});
+  yuns.push({name:'身運',  key:'身',  years:10*ceng,   jun:L, chen:J, zuo:S});
+  yuns.push({name:'梢運',  key:'梢',  years:10,        jun:J, chen:S, zuo:L});
+  if(hasZisun) yuns.push({name:'子孫運', key:'子孫', years:10, jun:Z, chen:S, zuo:L});
+  const cycle = yuns.reduce((a,b)=>a+b.years,0);
+  // 起訖年（根運 0-10、身運 11-50、梢運 51-60…）
+  let accEnd=0;
+  for(let i=0;i<yuns.length;i++){
+    if(i===0){ yuns[i].rangeStart=0; yuns[i].rangeEnd=yuns[i].years; }
+    else { yuns[i].rangeStart=accEnd+1; yuns[i].rangeEnd=accEnd+yuns[i].years; }
+    accEnd=yuns[i].rangeEnd;
+  }
+
+  /* ---- 二、五行總覽 ---- */
+  const menDesc = (menWx==='無')
+    ? '中門＝小五黃＝無氣'
+    : '飛星'+CN[menStar-1]+' '+(NUM_GUA[menStar]!=='中'?NUM_GUA[menStar]+'（'+GUA[NUM_GUA[menStar]].dir+'）':'')+' → '+menWx;
+  document.getElementById('overview').innerHTML =
+    '<table>'+
+    '<tr><th>項目</th><th>來源</th><th>五行</th><th>說明</th></tr>'+
+    '<tr><td class="name">坐山（君之源）</td><td>後天八卦</td><td>'+wxSpan(zuoWx)+'</td><td>'+zuo+'卦（坐'+GUA[zuo].dir+'朝'+GUA[chao].dir+'）</td></tr>'+
+    '<tr><td class="name">層數</td><td>河圖先天數</td><td>'+wxSpan(cengWx)+'</td><td>'+hetuLabel(ceng)+'（總層數）</td></tr>'+
+    '<tr><td class="name">間數</td><td>河圖先天數</td><td>'+wxSpan(jianWx)+'</td><td>第 '+jian+' 間 → '+hetuLabel(jian)+'</td></tr>'+
+    '<tr><td class="name">總間數</td><td>河圖先天數</td><td>'+wxSpan(zongWx)+'</td><td>共 '+zong+' 間'+(hasZisun?'（＞10，有子孫運）':'（≤10，無子孫運）')+'</td></tr>'+
+    '<tr><td class="name">開門（使）</td><td>坐山入中宮順飛</td><td>'+wxSpan(menWx)+'</td><td>'+menDesc+'</td></tr>'+
+    '</table>';
+  document.getElementById('qisuan').innerHTML =
+    '間數起算方向：<b style="color:var(--ink)">'+qisuan+'</b>（立向為 '+chao+'卦，屬'+chaoYin+'）——請依此方向數出「第幾間」再輸入。';
+
+  /* ---- 三、九宮飛星盤 ---- */
+  // 九宮格（上南下北）：上排 東南/南/西南，中排 東/中/西，下排 東北/北/西北
+  const layout=[['巽','離','坤'],['震','中','兌'],['艮','坎','乾']];
+  let luo='<div class="luoshu">';
+  for(let r=0;r<3;r++){
+    for(let c=0;c<3;c++){
+      const g=layout[r][c];
+      let star, dir=g==='中'?'中':GUA[g].dir;
+      if(g==='中') star=zuoNum;
+      else star=feiNum(zuoNum, FEI_ORDER.indexOf(g)+1);
+      const hot=(g===menGua)?'hot':'';
+      const wx=NUM_WX[star];
+      luo+='<div class="cell '+hot+'"><div class="dir">'+dir+'</div><div class="num">'+star+'</div><div class="wx wx-'+WX_CLASS[wx]+'">'+wx+'</div></div>';
+    }
+  }
+  luo+='</div>';
+  document.getElementById('luoshu').innerHTML=luo;
+  document.getElementById('menInfo').innerHTML =
+    '坐山「'+zuo+'」入中宮順飛。開門於 <b>'+ (menWx==='無'?'中門（'+GUA[chao].dir+'）':(GUA[menGua].dir)+'方') +'</b> → 飛星 <b>'+CN[menStar-1]+'</b>'+(menWx==='無'?'（五黃，無氣）':' → 五行 '+menWx);
+
+  /* ---- 四、時間軸 ---- */
+  let tl='', lg='';
+  let acc=0;
+  const segClass={'根':'根','身':'身','梢':'梢','子孫':'子孫'};
+  for(const y of yuns){
+    const pct=(y.years/cycle*100).toFixed(2);
+    tl+='<div class="seg seg-'+segClass[y.key]+'" style="width:'+pct+'%" title="'+y.name+' '+y.years+'年">'+y.name+'<br>'+y.years+'年</div>';
+    acc+=y.years;
+  }
+  document.getElementById('timeline').innerHTML=tl;
+  lg='<span><span class="dot" style="background:#c9a45c"></span>根運 10 年（坐山為君）</span>'+
+     '<span><span class="dot" style="background:#5d9c6e"></span>身運 '+10*ceng+' 年（層數為君）</span>'+
+     '<span><span class="dot" style="background:#5b86c4"></span>梢運 10 年（間數為君）</span>';
+  if(hasZisun) lg+='<span><span class="dot" style="background:#9b6bd6"></span>子孫運 10 年（總間數為君）</span>';
+  lg+='<span>｜ 一循環共 '+cycle+' 年</span>';
+  document.getElementById('timelineLegend').innerHTML=lg;
+
+  // 當前運
+  let curTxt='';
+  if(!sz){
+    curTxt='未填使照時間，無法判斷目前所處之運。請填「房子使照時間」後重新計算。';
+  }else{
+    const start=new Date(sz);
+    const now=new Date();
+    if(start>now){
+      curTxt='使照時間晚於今天，請確認輸入日期。';
+    }else{
+      const years=(now-start)/(1000*60*60*24*365.25);
+      const t=years%cycle;
+      let acc2=0, cur=null, idx=0;
+      for(let i=0;i<yuns.length;i++){
+        if(t>=acc2 && t<acc2+yuns[i].years){cur=yuns[i]; idx=i; break;}
+        acc2+=yuns[i].years;
+      }
+      // 各運起訖
+      let s=start, rows='<table><tr><th>運</th><th>起</th><th>訖</th><th>君（五行）</th></tr>';
+      let curName='';
+      for(const y of yuns){
+        const e=addYears(sz,y.years);
+        const mark=(cur&&cur.name===y.name)?' 🔺目前':'';
+        if(cur&&cur.name===y.name) curName=y.name;
+        rows+='<tr'+(cur&&cur.name===y.name?' style="background:rgba(216,179,106,.10)"':'')+'><td class="name">'+y.name+mark+'</td><td>'+fmtYM(s)+'</td><td>'+fmtYM(e)+'</td><td>'+wxSpan(y.jun.wx)+'</td></tr>';
+        s=e;
+      }
+      rows+='</table>';
+      curTxt='使照時間 <b style="color:var(--ink)">'+(sz?sz.replace('-','/'):'')+'</b> 起算，已用約 <b>'+years.toFixed(1)+'</b> 年；一循環 '+cycle+' 年。'+
+             '<div style="font-size:15px;margin:8px 0;color:var(--gold)">目前所處之運：<span class="tag-big">'+(cur?cur.name:'（循環銜接中）')+'</span>'+(cur?'，以 <b>'+cur.jun.tag+'（'+cur.jun.wx+'）</b> 為君':'')+'</div>'+rows;
+    }
+  }
+  document.getElementById('currentYun').innerHTML=curTxt;
+
+  /* ---- 五、四運配置 + 生克比 + 斷語（合併） ---- */
+  const zuoName = CN[zuoNum-1] + zuo;   // 坐山名：如「一坎」
+  const shiWho  = (men==='中門')?'中門':(men==='龍門'?'龍門（'+GUA[menGua].dir+'）':(men==='虎門'?'虎門（'+GUA[menGua].dir+'）':GUA[menGua].dir+'門'));
+  const shiName = (menWx==='無')?'無氣':(STAR[menStar]+NUM_GUA[menStar]);
+  const shiWx   = (menWx==='無')?'無':menWx;
+  function disp(e){
+    if(e.name==='坐山')  return {who:'坐山',  lbl:zuoName, wx:zuoWx};
+    if(e.name==='層數')  return {who:'層數',  lbl:hetuName(ceng), wx:cengWx};
+    if(e.name==='間數')  return {who:'間數',  lbl:hetuName(jian), wx:jianWx};
+    return {who:'總間數', lbl:hetuName(zong), wx:zongWx};
+  }
+  function relSpan(r){
+    const t = r.desc ? ' title="'+r.desc+'"' : '';
+    if(r.type==='—') return '<span class="rel-box"'+t+' style="background:rgba(150,150,150,.15);color:#9a9a9a;">—</span>';
+    return '<span class="rel-box rel-'+r.type+'"'+t+'>'+r.type+'</span>';
+  }
+  function valSpan(r){
+    if(r.type==='—') return '<span style="color:var(--ink-dim)">—</span>';
+    return '<span style="color:'+(r.val>0?'var(--green)':'var(--red)')+';font-weight:700;">'+(r.val>0?'+':'')+r.val+'%</span>';
+  }
+  // 斷語：依生克比組合生成判斷（參考林武樟老師「生克為我」手稿原則）
+  function genDuan(junWx, chenWx, zuoWx, shiWx){
+    const items=[{n:'臣',wx:chenWx},{n:'佐',wx:zuoWx},{n:'使',wx:shiWx}];
+    const shengru=[], shengchu=[], keru=[], kechu=[], bihe=[];
+    for(const it of items){
+      if(it.wx==='無'||it.wx==='無氣') continue;
+      if(it.wx===junWx) bihe.push(it.n);
+      else if(SHENG[it.wx]===junWx) shengru.push(it);
+      else if(SHENG[junWx]===it.wx) shengchu.push(it);
+      else if(KE[it.wx]===junWx) keru.push(it);
+      else if(KE[junWx]===it.wx) kechu.push(it);
+    }
+    const lines=[];
+    // 生入＝印：旺人、利人流／靠人脈生意
+    if(shengru.length) lines.push(shengru.map(o=>o.wx).join('、')+'生'+junWx+'為生入（印），旺人、人丁興旺，利於人流、靠人脈帶來的生意');
+    // 比和＝比助：旺，但比多氣場偏滯
+    if(bihe.length) lines.push(bihe.join('、')+'與君同屬'+junWx+'，相比（比助），旺');
+    // 生出＝洩：付出無回報、洩氣
+    if(shengchu.length) lines.push(junWx+'生'+shengchu.map(o=>o.wx).join('、')+'為生出（洩），付出無回報、洩氣，宅體偏弱');
+    // 克入＝官殺／病煞：為病為煞、不利財不利居住
+    if(keru.length) lines.push(keru.map(o=>o.wx).join('、')+'克'+junWx+'為克入（官殺／病煞），為病、為煞，不利財、不利居住');
+    // 克出＝財：身強得財、身弱漏財辛苦
+    if(kechu.length) lines.push(junWx+'克'+kechu.map(o=>o.wx).join('、')+'為克出（財），身強得財、身弱漏財辛苦');
+
+    const wang=shengru.length+bihe.length, ruo=shengchu.length+keru.length;
+    const zong=[];
+    // 貪生忘克
+    if(shengru.length && keru.length) zong.push('貪生忘克：有生入，克入之力可被化解');
+    // 有生有克＝生入＋克出（「有生」專指生入、「有克」專指克出，不混淆克入／生出）
+    if(shengru.length && kechu.length) zong.push('有生有克為吉（生入＋克出）：得印又得財，宅體流通，最為吉利');
+    // 有生（生入）無克（克出）＝宜居住不宜談商
+    if(shengru.length && !kechu.length) zong.push('有生（生入）無克（克出）：只旺人丁不旺財，宜居住、不宜談商');
+    // 有克（克出）無生（生入）＝只得財不旺人
+    if(kechu.length && !shengru.length) zong.push('有克（克出）無生（生入）：只得財不旺人，得財較辛苦');
+    // 旺弱
+    if(wang>ruo) zong.push('生比多於洩病，宅體旺');
+    else if(ruo>wang) zong.push('洩病多於生比，宅體弱');
+    else if(wang&&ruo) zong.push('生比與洩病相當，宅體尚平衡');
+    // 比多氣場偏滯
+    if(bihe.length>=2) zong.push('比和過多，氣場偏滯，並非全好');
+    // 財之綜合
+    if(kechu.length){
+      if(wang>=ruo) zong.push('克出有財且宅體旺，可輕鬆得財');
+      else zong.push('克出有財但宅體弱，得財辛苦、恐賺錢傷身');
+    }else{
+      zong.push('無克出，無財');
+    }
+    let html='<ol style="margin:0 0 6px 20px;padding:0;line-height:1.8;">';
+    for(const l of lines) html+='<li>'+l+'</li>';
+    html+='</ol>';
+    if(zong.length) html+='<div style="color:var(--gold);padding-left:3em;text-indent:-3em;">結論：'+zong.join('；')+'。</div>';
+    return html;
+  }
+  let yt='<div class="grid-2" style="display:grid;gap:16px;">';
+  for(const y of yuns){
+    const a=disp(y.jun), b=disp(y.chen), c=disp(y.zuo);
+    const r1=relation(y.jun.wx, y.chen.wx);
+    const r2=relation(y.jun.wx, y.zuo.wx);
+    const r3=relation(y.jun.wx, shiWx);
+    const sum=r1.val+r2.val+r3.val;
+    const duan=genDuan(y.jun.wx, y.chen.wx, y.zuo.wx, shiWx);
+    yt+='<div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;">'+
+        '<div style="font-size:15px;color:var(--gold);margin-bottom:8px;letter-spacing:1px;font-weight:700;">'+y.name+'（'+y.rangeStart+'-'+y.rangeEnd+' 年）· 君＝'+a.lbl+' · '+a.wx+'</div>'+
+        '<div class="pair head"><span>對象</span><span>名稱</span><span>五行</span><span>與君關係</span><span>元氣值</span></div>'+
+        '<div class="pair"><span class="who">君為'+a.who+'</span><span class="lbl">'+a.lbl+'</span>'+wxSpan(a.wx)+'<span style="color:var(--ink-dim)">—</span><span style="color:var(--ink-dim)">—</span></div>'+
+        '<div class="pair"><span class="who">臣為'+b.who+'</span><span class="lbl">'+b.lbl+'</span>'+wxSpan(b.wx)+relSpan(r1)+valSpan(r1)+'</div>'+
+        '<div class="pair"><span class="who">佐為'+c.who+'</span><span class="lbl">'+c.lbl+'</span>'+wxSpan(c.wx)+relSpan(r2)+valSpan(r2)+'</div>'+
+        '<div class="pair"><span class="who">使為'+shiWho+'</span><span class="lbl">'+shiName+'</span>'+wxSpan(shiWx)+relSpan(r3)+valSpan(r3)+'</div>'+
+        '<div style="margin-top:8px;font-size:13px;color:var(--ink-dim);">宅體旺弱合計：<b style="color:'+(sum>0?'var(--green)':(sum<0?'var(--red)':'var(--ink-dim)'))+'">'+(sum>0?'+':'')+sum+'%</b>'+
+        (sum>0?'（偏旺）':(sum<0?'（偏弱）':'（平）'))+'</div>'+
+        '<div class="duanyu"><div style="font-weight:700;margin-bottom:4px;">【斷語】</div>'+duan+'</div>'+
+        '</div>';
+  }
+  yt+='</div>';
+  document.getElementById('yunTable').innerHTML=yt;
+
+  document.getElementById('result').style.display='block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+}
+
+// 初始化年月下拉（西元 1940-2100）
+(function(){
+  const ySel=document.getElementById('szYear');
+  const mSel=document.getElementById('szMonth');
+  const now=new Date();
+  for(let y=1940;y<=2100;y++){
+    const o=document.createElement('option');
+    o.value=y; o.textContent=y+' 年';
+    if(y===now.getFullYear()) o.selected=true;
+    ySel.appendChild(o);
+  }
+  for(let m=1;m<=12;m++){
+    const o=document.createElement('option');
+    o.value=m; o.textContent=m+' 月';
+    if(m===now.getMonth()+1) o.selected=true;
+    mSel.appendChild(o);
+  }
+})();
+</script>
+</body>
+</html>
