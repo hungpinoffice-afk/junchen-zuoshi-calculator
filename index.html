@@ -136,13 +136,12 @@
     table{font-size:12px;}
     th,td{padding:6px 4px;}
     td.name{white-space:normal;}
-    /* 四運配置表：改兩列排版，避免「使為龍門（東南）」斷行 */
-    .pair{grid-template-columns:1fr auto auto;gap:3px 8px;padding:8px 0;}
-    .pair.head{display:none;}
-    .pair .who{font-size:13px;}
-    .pair .lbl{font-size:14px;}
-    .pair .wx{padding:1px 7px;font-size:12px;}
-    .rel-box{padding:2px 8px;font-size:12px;}
+    /* 四運配置表：維持五欄（對象/名稱/五行/關係/元氣值），與電腦版一致 */
+    .pair{grid-template-columns:1fr auto auto 72px 52px;gap:4px 6px;padding:7px 0;}
+    .pair .who{font-size:12px;letter-spacing:0;}
+    .pair .lbl{font-size:13px;}
+    .pair .wx{padding:1px 6px;font-size:11px;}
+    .rel-box{padding:2px 6px;font-size:11px;}
     /* 時間軸 */
     .timeline{height:32px;}
     .seg{font-size:10px;}
@@ -234,7 +233,6 @@
     <div class="card">
       <h2>三、開門方向 · 九宮飛星盤（坐山入中宮順飛）</h2>
       <div id="luoshu"></div>
-      <div class="muted center" id="menInfo"></div>
     </div>
 
     <div class="card">
@@ -245,8 +243,7 @@
     </div>
 
     <div class="card">
-      <h2>五、四運君臣佐使配置（含生克比與斷語）</h2>
-      <div class="muted" style="margin-bottom:12px;">以君為「我」，論臣、佐、使之生克比（不論臣佐使彼此之間）。</div>
+      <h2>五、四運君臣佐使配置</h2>
       <div id="yunTable"></div>
     </div>
 
@@ -431,8 +428,6 @@ function calc(){
   }
   luo+='</div>';
   document.getElementById('luoshu').innerHTML=luo;
-  document.getElementById('menInfo').innerHTML =
-    '坐山「'+zuo+'」入中宮順飛。開門於 <b>'+ (menWx==='無'?'中門（'+GUA[chao].dir+'）':(GUA[menGua].dir)+'方') +'</b> → 飛星 <b>'+CN[menStar-1]+'</b>'+(menWx==='無'?'（五黃，無氣）':' → 五行 '+menWx);
 
   /* ---- 四、時間軸 ---- */
   let tl='', lg='';
