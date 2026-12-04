@@ -180,19 +180,6 @@
         </select>
       </div>
       <div>
-        <label><b>立向</b></label>
-        <select id="lixiang">
-          <option value="坎">北（坎）</option>
-          <option value="艮">東北（艮）</option>
-          <option value="震">東（震）</option>
-          <option value="巽">東南（巽）</option>
-          <option value="離">南（離）</option>
-          <option value="坤">西南（坤）</option>
-          <option value="兌">西（兌）</option>
-          <option value="乾">西北（乾）</option>
-        </select>
-      </div>
-      <div>
         <label><b>間數（此宅為第幾間）</b></label>
         <input type="number" id="jian" min="1" value="4">
       </div>
@@ -352,7 +339,7 @@ function calc(){
   if(!zong||zong<1){alert('請填寫正確的總間數');return;}
   if(!ceng||ceng<1){alert('請填寫正確的層數');return;}
 
-  const chao = document.getElementById('lixiang').value;  // 立向卦（朝向）
+  const chao = DUI[zuo];  // 立向卦（朝向，坐山之對宮）
   const zuoNum = GUA[zuo].num;           // 坐山洛書數
   const zuoWx  = GUA[zuo].wx;            // 坐山五行（後天八卦）
   const cengWx = hetu(ceng);             // 層數五行（河圖）
@@ -591,11 +578,6 @@ function calc(){
 
 // 初始化年月下拉（西元 1940-2100）
 (function(){
-  // 坐山變更時，立向自動同步為對宮（可再手動改）
-  const zs=document.getElementById('zuoshan');
-  const lx=document.getElementById('lixiang');
-  lx.value=DUI[zs.value];
-  zs.addEventListener('change',function(){ lx.value=DUI[zs.value]; });
   const ySel=document.getElementById('szYear');
   const mSel=document.getElementById('szMonth');
   const now=new Date();
