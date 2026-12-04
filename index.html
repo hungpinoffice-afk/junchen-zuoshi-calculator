@@ -518,16 +518,16 @@ function calc(){
       else if(KE[junWx]===it.wx) kechu.push(it);
     }
     const lines=[];
-    // 生入＝印：旺人、利人流／靠人脈生意
-    if(shengru.length) lines.push(shengru.map(o=>o.wx).join('、')+'生'+junWx+'為生入（印），旺人、人丁興旺，利於人流、靠人脈帶來的生意');
+    // 生入＝印：生我之人（祖／靠山），旺人、利人流／靠人脈生意
+    if(shengru.length) lines.push(shengru.map(o=>o.wx).join('、')+'生'+junWx+'為生入（印），生我之人（祖／靠山），旺人、人丁興旺，利於人流、靠人脈帶來的生意');
     // 比和＝比助：旺，但比多氣場偏滯
     if(bihe.length) lines.push(bihe.join('、')+'與君同屬'+junWx+'，相比（比助），旺');
-    // 生出＝洩：付出無回報、洩氣
-    if(shengchu.length) lines.push(junWx+'生'+shengchu.map(o=>o.wx).join('、')+'為生出（洩），付出無回報、洩氣，宅體偏弱');
+    // 生出＝洩：我生之人（子女），不一定留在家中，付出無回報、洩氣
+    if(shengchu.length) lines.push(junWx+'生'+shengchu.map(o=>o.wx).join('、')+'為生出（洩），我生之人、不一定留在家中，付出無回報、洩氣，宅體偏弱');
     // 克入＝官殺／病煞：為病為煞、不利財不利居住
     if(keru.length) lines.push(keru.map(o=>o.wx).join('、')+'克'+junWx+'為克入（官殺／病煞），為病、為煞，不利財、不利居住');
-    // 克出＝財：身強得財、身弱漏財辛苦
-    if(kechu.length) lines.push(junWx+'克'+kechu.map(o=>o.wx).join('、')+'為克出（財），身強得財、身弱漏財辛苦');
+    // 克出＝財：如同打工，宅體有消耗、但有錢回報；輕鬆或辛苦看宅體旺衰
+    if(kechu.length) lines.push(junWx+'克'+kechu.map(o=>o.wx).join('、')+'為克出（財），如同打工：宅體有消耗、但有錢回報；輕鬆或辛苦，看宅體旺衰');
 
     const wang=shengru.length+bihe.length, ruo=shengchu.length+keru.length;
     const zong=[];
@@ -545,10 +545,16 @@ function calc(){
     else if(wang&&ruo) zong.push('生比與洩病相當，宅體尚平衡');
     // 比多氣場偏滯
     if(bihe.length>=2) zong.push('比和過多，氣場偏滯，並非全好');
-    // 財之綜合
+    // 相生＝旺人丁（留住小孩）：有相生小孩留在家、人來人往；無相生小孩易離家
+    if(shengru.length || shengchu.length){
+      zong.push('有相生，旺人丁：小孩留在家裡機率高、人來人往、人口多');
+    }else{
+      zong.push('宅體無相生：小孩長大易離家、人丁不旺');
+    }
+    // 財之綜合（克出＝打工，輕鬆或辛苦看宅體旺衰）
     if(kechu.length){
-      if(wang>=ruo) zong.push('克出有財且宅體旺，可輕鬆得財');
-      else zong.push('克出有財但宅體弱，得財辛苦、恐賺錢傷身');
+      if(wang>=ruo) zong.push('克出（如同打工）有財且宅體旺，得財輕鬆');
+      else zong.push('克出（如同打工）有財但宅體弱，得財辛苦、耗身傷身');
     }else{
       zong.push('無克出，無財');
     }
