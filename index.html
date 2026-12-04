@@ -113,6 +113,43 @@
   .dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
   .note{background:var(--panel2);border-left:3px solid var(--gold);padding:12px 16px;border-radius:6px;font-size:13px;color:var(--ink-dim);margin-top:14px;}
   .tag-big{font-size:16px;font-weight:700;}
+  /* ===== 手機響應式（iPhone 等小螢幕） ===== */
+  @media(max-width:640px){
+    body{padding:16px 10px 44px;}
+    header{margin-bottom:16px;}
+    header h1{font-size:22px;letter-spacing:2px;}
+    header .sub{font-size:12px;letter-spacing:1px;}
+    header .maker{position:static;display:block;margin-top:6px;font-size:12px;text-align:center;white-space:normal;}
+    .card{padding:16px 12px;border-radius:10px;margin-bottom:14px;}
+    .card h2{font-size:17px;margin-bottom:12px;letter-spacing:1px;}
+    .grid{gap:12px;}
+    label{font-size:12px;}
+    select,input[type=number],input[type=date]{padding:10px;font-size:16px;}
+    .btn{font-size:16px;letter-spacing:4px;}
+    /* 九宮格：改用等分單位 */
+    .luoshu{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,auto);gap:5px;}
+    .cell{min-height:78px;border-radius:8px;}
+    .cell .dir{font-size:10px;}
+    .cell .num{font-size:22px;}
+    .cell .wx{font-size:12px;padding:1px 6px;}
+    /* 表格 */
+    table{font-size:12px;}
+    th,td{padding:6px 4px;}
+    td.name{white-space:normal;}
+    /* 四運配置表：改兩列排版，避免「使為龍門（東南）」斷行 */
+    .pair{grid-template-columns:1fr auto auto;gap:3px 8px;padding:8px 0;}
+    .pair.head{display:none;}
+    .pair .who{font-size:13px;}
+    .pair .lbl{font-size:14px;}
+    .pair .wx{padding:1px 7px;font-size:12px;}
+    .rel-box{padding:2px 8px;font-size:12px;}
+    /* 時間軸 */
+    .timeline{height:32px;}
+    .seg{font-size:10px;}
+    .legend{gap:10px;font-size:11px;}
+    .duanyu{font-size:12px;padding:9px 10px;}
+    .note{font-size:12px;padding:10px 12px;}
+  }
 </style>
 </head>
 <body>
