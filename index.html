@@ -392,10 +392,10 @@ function calc(){
   document.getElementById('overview').innerHTML =
     '<table>'+
     '<tr><th>項目</th><th>來源</th><th>五行</th><th>說明</th></tr>'+
-    '<tr><td class="name">坐山（君之源）</td><td>後天八卦</td><td>'+wxSpan(zuoWx)+'</td><td>'+zuo+'卦（坐'+GUA[zuo].dir+'朝'+GUA[chao].dir+'）</td></tr>'+
+    '<tr><td class="name">坐山</td><td>後天八卦</td><td>'+wxSpan(zuoWx)+'</td><td>'+zuo+'卦（坐'+GUA[zuo].dir+'朝'+GUA[chao].dir+'）</td></tr>'+
     '<tr><td class="name">層數</td><td>河圖先天數</td><td>'+wxSpan(cengWx)+'</td><td>'+hetuLabel(ceng)+'（總層數）</td></tr>'+
     '<tr><td class="name">間數</td><td>河圖先天數</td><td>'+wxSpan(jianWx)+'</td><td>第 '+jian+' 間 → '+hetuLabel(jian)+'</td></tr>'+
-    '<tr><td class="name">總間數</td><td>河圖先天數</td><td>'+wxSpan(zongWx)+'</td><td>共 '+zong+' 間'+(hasZisun?'（＞10，有子孫運）':'（≤10，無子孫運）')+'</td></tr>'+
+    '<tr><td class="name">總間數</td><td>河圖先天數</td><td>'+wxSpan(zongWx)+'</td><td>共'+zong+'間'+(hasZisun?'＞10間':'≦10間')+'<br>'+(hasZisun?'有子孫運':'無子孫運')+'</td></tr>'+
     '<tr><td class="name">開門（使）</td><td>坐山入中宮順飛</td><td>'+wxSpan(menWx)+'</td><td>'+menDesc+'</td></tr>'+
     '</table>';
   document.getElementById('qisuan').innerHTML =
